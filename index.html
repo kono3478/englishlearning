@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEW HORIZON 単語マスター - 中1版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&display=swap');
+        
+        body {
+            font-family: 'Kiwi Maru', serif;
+            background-color: #f0f9ff;
+            touch-action: manipulation;
+        }
+        .card-flip {
+            perspective: 1000px;
+        }
+        .card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .card-inner.flipped {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+        .bounce {
+            animation: bounce 0.5s ease;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4">
+
+    <!-- Header -->
+    <header class="w-full max-w-md text-center mb-6">
+        <h1 class="text-3xl font-bold text-blue-600 mb-1">Word Master</h1>
+        <p class="text-gray-500 text-sm">NEW HORIZON 1 予習・復習</p>
+    </header>
+
+    <!-- App Container -->
+    <main id="app" class="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden p-6 min-h-[500px] flex flex-col">
+        
+        <!-- Menu Screen -->
+        <div id="screen-menu" class="flex flex-col gap-4 h-full">
+            <h2 class="text-xl font-bold text-gray-700 text-center mb-4">どのユニットを勉強する？</h2>
+            <div id="unit-selection-container" class="grid grid-cols-1 gap-3">
+                <button id="unit-btn-1" onclick="selectUnit(1)" class="unit-selector-btn p-4 bg-orange-100 border-2 border-orange-300 rounded-2xl hover:bg-orange-200 transition text-left flex justify-between items-center">
+                    <div>
+                        <span class="font-bold text-orange-700">Unit 1</span>
+                        <p class="text-xs text-orange-600">自己紹介・好きなもの</p>
+                    </div>
+                    <span class="text-2xl">👋</span>
+                </button>
+                <button id="unit-btn-2" onclick="selectUnit(2)" class="unit-selector-btn p-4 bg-green-100 border-2 border-green-300 rounded-2xl hover:bg-green-200 transition text-left flex justify-between items-center">
+                    <div>
+                        <span class="font-bold text-green-700">Unit 2</span>
+                        <p class="text-xs text-green-600">友達・学校の様子</p>
+                    </div>
+                    <span class="text-2xl">🏫</span>
+                </button>
+                <button id="unit-btn-3" onclick="selectUnit(3)" class="unit-selector-btn p-4 bg-blue-100 border-2 border-blue-300 rounded-2xl hover:bg-blue-200 transition text-left flex justify-between items-center">
+                    <div>
+                        <span class="font-bold text-blue-700">Unit 3</span>
+                        <p class="text-xs text-blue-600">持ち物・これ、あれ</p>
+                    </div>
+                    <span class="text-2xl">✏️</span>
+                </button>
+            </div>
+
+            <div class="mt-8">
+                <h3 class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-3">モードをえらぶ</h3>
+                <div class="grid grid-cols-3 gap-2">
+                    <button id="mode-flash" onclick="setMode('flash')" class="flex flex-col items-center p-2 rounded-xl bg-gray-100 border-2 border-transparent transition">
+                        <span class="text-xl">🎴</span>
+                        <span class="text-[10px] font-bold">カード</span>
+                    </button>
+                    <button id="mode-match" onclick="setMode('match')" class="flex flex-col items-center p-2 rounded-xl bg-gray-100 border-2 border-transparent transition">
+                        <span class="text-xl">🧩</span>
+                        <span class="text-[10px] font-bold">マッチ</span>
+                    </button>
+                    <button id="mode-quiz" onclick="setMode('quiz')" class="flex flex-col items-center p-2 rounded-xl bg-gray-100 border-2 border-transparent transition border-blue-500 bg-blue-50 text-blue-600">
+                        <span class="text-xl">⚡</span>
+                        <span class="text-[10px] font-bold">クイズ</span>
+                    </button>
+                </div>
+            </div>
+            
+            <button onclick="startGame()" id="btn-start" class="mt-auto py-4 bg-blue-500 text-white rounded-2xl font-bold text-lg shadow-lg hover:bg-blue-600 active:scale-95 transition">
+                スタート！
+            </button>
+        </div>
+
+        <!-- Flashcard Screen -->
+        <div id="screen-flash" class="hidden flex flex-col h-full items-center">
+            <div class="w-full flex justify-between items-center mb-4">
+                <button onclick="showMenu()" class="text-gray-400">✕ やめる</button>
+                <div id="flash-progress" class="text-sm font-bold text-blue-500">1 / 10</div>
+            </div>
+            <div class="card-flip w-full h-64 cursor-pointer" onclick="flipCard()">
+                <div id="card-inner" class="card-inner relative w-full h-full shadow-lg rounded-3xl">
+                    <div class="card-front bg-white border-2 border-blue-200 rounded-3xl flex flex-col items-center justify-center p-6 text-center">
+                        <p class="text-sm text-gray-400 mb-2">英語</p>
+                        <h3 id="flash-en" class="text-4xl font-bold text-blue-600">student</h3>
+                    </div>
+                    <div class="card-back bg-blue-50 border-2 border-blue-300 rounded-3xl flex flex-col items-center justify-center p-6 text-center">
+                        <p class="text-sm text-blue-400 mb-2">日本語</p>
+                        <h3 id="flash-ja" class="text-4xl font-bold text-blue-800">生徒、学生</h3>
+                    </div>
+                </div>
+            </div>
+            <p class="mt-4 text-xs text-gray-400">タップして めくる</p>
+            <div class="mt-auto w-full grid grid-cols-2 gap-4">
+                <button onclick="prevCard()" class="py-3 bg-gray-100 rounded-xl font-bold text-gray-600">まえへ</button>
+                <button onclick="nextCard()" class="py-3 bg-blue-500 rounded-xl font-bold text-white">つぎへ</button>
+            </div>
+        </div>
+
+        <!-- Matching Screen -->
+        <div id="screen-match" class="hidden flex flex-col h-full">
+            <div class="flex justify-between items-center mb-4">
+                <button onclick="showMenu()" class="text-gray-400 text-sm">✕ やめる</button>
+                <div id="match-timer" class="font-mono font-bold text-orange-500">00:00</div>
+            </div>
+            <div id="match-grid" class="grid grid-cols-2 gap-2 flex-grow">
+                <!-- Buttons will be injected here -->
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="screen-quiz" class="hidden flex flex-col h-full">
+            <div class="flex justify-between items-center mb-4">
+                <button onclick="showMenu()" class="text-gray-400 text-sm">✕ 終了</button>
+                <div class="flex items-center gap-2">
+                    <div id="quiz-progress-bar" class="w-32 h-2 bg-gray-100 rounded-full overflow-hidden">
+                        <div id="quiz-progress-fill" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <span id="quiz-count" class="text-xs font-bold text-gray-400">0/10</span>
+                </div>
+            </div>
+            <div class="bg-gray-50 rounded-2xl p-8 mb-6 text-center">
+                <p id="quiz-question-type" class="text-xs text-gray-400 mb-2">これの意味は？</p>
+                <h2 id="quiz-question" class="text-4xl font-bold text-gray-800">student</h2>
+            </div>
+            <div id="quiz-options" class="grid grid-cols-1 gap-3 mb-4">
+                <!-- Options injected here -->
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="screen-result" class="hidden flex flex-col h-full items-center justify-center text-center">
+            <div id="result-emoji" class="text-6xl mb-4">🎉</div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">よくがんばったね！</h2>
+            <p id="result-score" class="text-gray-500 mb-8">スコア: 10/10</p>
+            <button onclick="showMenu()" class="w-full py-4 bg-blue-500 text-white rounded-2xl font-bold shadow-lg">メニューにもどる</button>
+        </div>
+
+    </main>
+
+    <!-- UI Overlay for Feedbacks -->
+    <div id="feedback-overlay" class="fixed inset-0 pointer-events-none flex items-center justify-center z-50 opacity-0 transition-opacity">
+        <div id="feedback-content" class="text-6xl">⭕</div>
+    </div>
+
+    <script>
+        // Data: Basic vocab from New Horizon 1 Unit 1-3
+        const wordData = {
+            1: [
+                { en: "student", ja: "生徒、学生" },
+                { en: "teacher", ja: "先生" },
+                { en: "music", ja: "音楽" },
+                { en: "sushi", ja: "すし" },
+                { en: "soccer", ja: "サッカー" },
+                { en: "fan", ja: "ファン" },
+                { en: "junior high school", ja: "中学校" },
+                { en: "like", ja: "〜が好きだ" },
+                { en: "play", ja: "（スポーツ・楽器を）する" },
+                { en: "English", ja: "英語" }
+            ],
+            2: [
+                { en: "friend", ja: "友達" },
+                { en: "from", ja: "〜出身の" },
+                { en: "basketball", ja: "バスケットボール" },
+                { en: "speak", ja: "話す" },
+                { en: "cook", ja: "料理する" },
+                { en: "swim", ja: "泳ぐ" },
+                { en: "well", ja: "上手に" },
+                { en: "tennis", ja: "テニス" },
+                { en: "piano", ja: "ピアノ" },
+                { en: "every day", ja: "毎日" }
+            ],
+            3: [
+                { en: "bag", ja: "かばん" },
+                { en: "pen", ja: "ペン" },
+                { en: "notebook", ja: "ノート" },
+                { en: "desk", ja: "机" },
+                { en: "this", ja: "これ、この" },
+                { en: "that", ja: "あれ、あの" },
+                { en: "your", ja: "あなたの" },
+                { en: "my", ja: "私の" },
+                { en: "cup", ja: "カップ、茶碗" },
+                { en: "ruler", ja: "定規" }
+            ]
+        };
+
+        let currentUnit = 1;
+        let currentMode = 'quiz';
+        let currentWords = [];
+        let state = {
+            index: 0,
+            score: 0,
+            timer: null,
+            seconds: 0,
+            matchingSelected: null
+        };
+
+        // FIXED: Removed reliance on global event.currentTarget to prevent crashes on init
+        function selectUnit(u) {
+            currentUnit = u;
+            // Clear previous selections
+            const buttons = document.querySelectorAll('.unit-selector-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('ring-4', 'ring-blue-300');
+            });
+            
+            // Apply selection styling to the specific button
+            const targetBtn = document.getElementById(`unit-btn-${u}`);
+            if (targetBtn) {
+                targetBtn.classList.add('ring-4', 'ring-blue-300');
+            }
+        }
+
+        function setMode(m) {
+            currentMode = m;
+            ['flash', 'match', 'quiz'].forEach(mode => {
+                const btn = document.getElementById(`mode-${mode}`);
+                btn.classList.remove('border-blue-500', 'bg-blue-50', 'text-blue-600');
+                btn.classList.add('bg-gray-100', 'border-transparent');
+            });
+            const activeBtn = document.getElementById(`mode-${m}`);
+            activeBtn.classList.remove('bg-gray-100', 'border-transparent');
+            activeBtn.classList.add('border-blue-500', 'bg-blue-50', 'text-blue-600');
+        }
+
+        function showMenu() {
+            clearInterval(state.timer);
+            hideAllScreens();
+            document.getElementById('screen-menu').classList.remove('hidden');
+        }
+
+        function hideAllScreens() {
+            ['screen-menu', 'screen-flash', 'screen-match', 'screen-quiz', 'screen-result'].forEach(s => {
+                const el = document.getElementById(s);
+                if (el) el.classList.add('hidden');
+            });
+        }
+
+        function startGame() {
+            currentWords = [...wordData[currentUnit]];
+            hideAllScreens();
+            state.index = 0;
+            state.score = 0;
+
+            if (currentMode === 'flash') {
+                initFlashcards();
+            } else if (currentMode === 'match') {
+                initMatching();
+            } else if (currentMode === 'quiz') {
+                initQuiz();
+            }
+        }
+
+        // FLASHCARDS
+        function initFlashcards() {
+            document.getElementById('screen-flash').classList.remove('hidden');
+            updateFlashcard();
+        }
+
+        function updateFlashcard() {
+            const word = currentWords[state.index];
+            document.getElementById('flash-en').innerText = word.en;
+            document.getElementById('flash-ja').innerText = word.ja;
+            document.getElementById('card-inner').classList.remove('flipped');
+            document.getElementById('flash-progress').innerText = `${state.index + 1} / ${currentWords.length}`;
+        }
+
+        function flipCard() {
+            document.getElementById('card-inner').classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            if (state.index < currentWords.length - 1) {
+                state.index++;
+                updateFlashcard();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevCard() {
+            if (state.index > 0) {
+                state.index--;
+                updateFlashcard();
+            }
+        }
+
+        // MATCHING
+        function initMatching() {
+            document.getElementById('screen-match').classList.remove('hidden');
+            state.seconds = 0;
+            state.matchingSelected = null;
+            state.score = 0;
+            
+            const timerEl = document.getElementById('match-timer');
+            state.timer = setInterval(() => {
+                state.seconds++;
+                const m = Math.floor(state.seconds / 60).toString().padStart(2, '0');
+                const s = (state.seconds % 60).toString().padStart(2, '0');
+                timerEl.innerText = `${m}:${s}`;
+            }, 1000);
+
+            const grid = document.getElementById('match-grid');
+            grid.innerHTML = '';
+            
+            // Get 6 random words for matching
+            const gameWords = [...currentWords].sort(() => 0.5 - Math.random()).slice(0, 6);
+            let items = [];
+            gameWords.forEach((w, i) => {
+                items.push({ text: w.en, pairId: i, type: 'en' });
+                items.push({ text: w.ja, pairId: i, type: 'ja' });
+            });
+            items.sort(() => 0.5 - Math.random());
+
+            items.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = "p-2 h-20 bg-white border-2 border-gray-200 rounded-xl text-xs font-bold transition flex items-center justify-center text-center";
+                btn.innerText = item.text;
+                btn.onclick = () => handleMatchClick(btn, item);
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleMatchClick(btn, item) {
+            if (btn.disabled) return;
+
+            if (!state.matchingSelected) {
+                state.matchingSelected = { btn, item };
+                btn.classList.add('border-blue-500', 'bg-blue-50');
+            } else {
+                const first = state.matchingSelected;
+                if (first.btn === btn) {
+                    btn.classList.remove('border-blue-500', 'bg-blue-50');
+                    state.matchingSelected = null;
+                    return;
+                }
+
+                if (first.item.pairId === item.pairId && first.item.type !== item.type) {
+                    // Correct
+                    btn.classList.add('border-green-500', 'bg-green-50');
+                    first.btn.classList.add('border-green-500', 'bg-green-50');
+                    btn.disabled = true;
+                    first.btn.disabled = true;
+                    state.score++;
+                    showFeedback(true);
+                    if (state.score === 6) {
+                        setTimeout(showResult, 500);
+                    }
+                } else {
+                    // Wrong
+                    btn.classList.add('border-red-500', 'bg-red-50');
+                    setTimeout(() => {
+                        btn.classList.remove('border-red-500', 'bg-red-50');
+                        first.btn.classList.remove('border-blue-500', 'bg-blue-50');
+                    }, 500);
+                    showFeedback(false);
+                }
+                state.matchingSelected = null;
+            }
+        }
+
+        // QUIZ
+        function initQuiz() {
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            state.score = 0;
+            state.index = 0;
+            currentWords = [...wordData[currentUnit]].sort(() => 0.5 - Math.random());
+            updateQuiz();
+        }
+
+        function updateQuiz() {
+            const word = currentWords[state.index];
+            document.getElementById('quiz-question').innerText = word.en;
+            document.getElementById('quiz-count').innerText = `${state.index + 1} / ${currentWords.length}`;
+            document.getElementById('quiz-progress-fill').style.width = `${(state.index / currentWords.length) * 100}%`;
+
+            const options = [word.ja];
+            const others = Object.values(wordData).flat().filter(w => w.ja !== word.ja);
+            while (options.length < 4) {
+                const randomJa = others[Math.floor(Math.random() * others.length)].ja;
+                if (!options.includes(randomJa)) options.push(randomJa);
+            }
+            options.sort(() => 0.5 - Math.random());
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "p-4 bg-white border-2 border-gray-200 rounded-xl font-bold text-gray-700 hover:bg-blue-50 transition text-center";
+                btn.innerText = opt;
+                btn.onclick = () => checkQuizAnswer(opt === word.ja, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkQuizAnswer(isCorrect, btn) {
+            const btns = document.querySelectorAll('#quiz-options button');
+            btns.forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                btn.classList.add('border-green-500', 'bg-green-50', 'text-green-700', 'bounce');
+                state.score++;
+                showFeedback(true);
+            } else {
+                btn.classList.add('border-red-500', 'bg-red-50', 'text-red-700');
+                showFeedback(false);
+            }
+
+            setTimeout(() => {
+                if (state.index < currentWords.length - 1) {
+                    state.index++;
+                    updateQuiz();
+                } else {
+                    showResult();
+                }
+            }, 800);
+        }
+
+        // COMMON
+        function showFeedback(isCorrect) {
+            const overlay = document.getElementById('feedback-overlay');
+            const content = document.getElementById('feedback-content');
+            content.innerText = isCorrect ? '⭕' : '❌';
+            overlay.style.opacity = '1';
+            setTimeout(() => {
+                overlay.style.opacity = '0';
+            }, 400);
+        }
+
+        function showResult() {
+            hideAllScreens();
+            document.getElementById('screen-result').classList.remove('hidden');
+            const scoreText = currentMode === 'match' 
+                ? `タイム: ${document.getElementById('match-timer').innerText}`
+                : `スコア: ${state.score} / ${currentWords.length}`;
+            document.getElementById('result-score').innerText = scoreText;
+            
+            const emoji = state.score > currentWords.length * 0.8 ? '🎉' : (state.score > currentWords.length * 0.5 ? '👍' : '💪');
+            document.getElementById('result-emoji').innerText = emoji;
+        }
+
+        // Initialize Menu
+        window.onload = () => {
+            setMode('quiz');
+            selectUnit(1); // Now works correctly
+        };
+    </script>
+</body>
+</html>
